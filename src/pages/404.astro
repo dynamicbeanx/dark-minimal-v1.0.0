@@ -1,0 +1,41 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import FreeBadge from "../components/FreeBadge.astro";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Layout
+  title="Page not found (404) | Dynamicbean APIs"
+  description="This page does not exist on Dynamicbean APIs. Browse 2,800+ free public APIs by category, or use search to find the API you are looking for."
+  noindex={true}
+>
+  <Nav />
+
+  <main class="max-w-3xl mx-auto pt-6 md:pt-10 text-center">
+    <div class="mb-4 flex justify-center"><FreeBadge size="md" /></div>
+    <p class="text-sm font-semibold uppercase tracking-widest text-[--sec]">404</p>
+    <h1 class="text-3xl md:text-5xl font-semibold text-white mt-2">Page not found</h1>
+    <p class="mt-5 text-lg text-[--muted] leading-relaxed">
+      The page you requested does not exist or may have moved. Try searching the directory instead.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a
+        href={`${baseUrl}search/`}
+        class="inline-block rounded-xl bg-[--sec] px-6 py-3 text-sm font-semibold text-[--background] hover:opacity-90 transition-opacity"
+      >
+        Search free APIs
+      </a>
+      <a
+        href={`${baseUrl}#categories`}
+        class="inline-block rounded-xl border border-[--line] px-6 py-3 text-sm font-semibold text-white hover:border-[--sec] transition-colors"
+      >
+        Browse categories
+      </a>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

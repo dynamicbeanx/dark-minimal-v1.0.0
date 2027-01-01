@@ -1,0 +1,53 @@
+---
+interface Props {
+  count: number;
+  categoryName: string;
+}
+
+const { count, categoryName } = Astro.props;
+---
+
+<div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between rounded-2xl border border-[--line] bg-[--surface] p-4">
+  <label class="relative flex-1">
+    <span class="sr-only">Filter APIs in {categoryName}</span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-[--muted]" aria-hidden="true">
+      <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+    </svg>
+    <input
+      type="search"
+      placeholder={`Filter ${count} free ${categoryName} APIs…`}
+      aria-label={`Filter ${categoryName} APIs`}
+      data-cat-filter
+      class="w-full rounded-xl bg-[--background] border border-[--line] pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-[--muted] focus:outline-none focus:border-[--sec]"
+    />
+  </label>
+  <label class="flex items-center gap-2 text-sm text-[--muted] cursor-pointer select-none px-2">
+    <input type="checkbox" data-cat-noauth class="accent-[--sec] size-4" />
+    <span>No auth only</span>
+  </label>
+  <span data-cat-count class="text-xs text-[--muted] whitespace-nowrap">{count} APIs</span>
+</div>
+
+<script>
+  const filter = document.querySelector<HTMLInputElement>("[data-cat-filter]");
+  const noAuth = document.querySelector<HTMLInputElement>("[data-cat-noauth]");
+  const countEl = document.querySelector<HTMLElement>("[data-cat-count]");
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-api-card]"));
+
+  const apply = () => {
+    const q = (filter?.value || "").trim().toLowerCase();
+    const noAuthOnly = noAuth?.checked ?? false;
+    let visible = 0;
+    for (const card of cards) {
+      const text = (card.dataset.searchText || "").toLowerCase();
+      const isNoAuth = card.dataset.noauth === "true";
+      const show = (!q || text.includes(q)) && (!noAuthOnly || isNoAuth);
+      card.style.display = show ? "" : "none";
+      if (show) visible++;
+    }
+    if (countEl) countEl.textContent = `${visible} of ${cards.length} APIs`;
+  };
+
+  filter?.addEventListener("input", apply);
+  noAuth?.addEventListener("change", apply);
+</script>

@@ -1,0 +1,168 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import FreeBadge from "../components/FreeBadge.astro";
+import SearchBox from "../components/SearchBox.astro";
+import ApiCard from "../components/ApiCard.astro";
+import Faq from "../components/Faq.astro";
+import { OWNER, SITE, SITE_ORIGIN } from "../config/site";
+import {
+  APIS,
+  CATEGORIES,
+  NO_AUTH_COUNT,
+  TOTAL_APIS,
+  TOTAL_CATEGORIES,
+} from "../data/catalog";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const origin = Astro.site?.toString() ?? SITE_ORIGIN;
+
+const faqs = [
+  {
+    q: "What are free public APIs?",
+    a: `Free public APIs are web interfaces that let developers fetch or send data without paying for access. Dynamicbean APIs lists ${TOTAL_APIS.toLocaleString()} community-curated free APIs with direct links to official documentation, authentication requirements, HTTPS support and CORS status.`,
+  },
+  {
+    q: "How do I find a free API for my project?",
+    a: "Use the search box above to filter by keyword, category or no-authentication requirement, or browse the 51 category pages. Every API has its own dedicated page with verified facts in the Dynamicbean APIs catalogue and a direct link to the provider's official documentation.",
+  },
+  {
+    q: "Where does the API data come from?",
+    a: `All listings are compiled into the Dynamicbean APIs catalogue, owned and maintained by ${OWNER.name} (${OWNER.brand}) — ${OWNER.handle} on GitHub. Dynamicbean APIs does not host, proxy or resell any API; every external link points to the real provider documentation.`,
+  },
+  {
+    q: "Are all listed APIs free and open to use?",
+    a: "Every entry is listed as a free public API in the source directory. Each provider sets its own rate limits, API keys, acceptable-use policy and commercial terms, so always check the official documentation before shipping to production.",
+  },
+];
+
+const featured = APIS.filter((api) => api.auth === "No" && api.https === "Yes").slice(0, 24);
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${SITE.name} — Free Public API Directory`,
+    url: origin,
+    description: SITE.description,
+    numberOfItems: TOTAL_APIS,
+    isPartOf: { "@type": "WebSite", name: SITE.name, url: origin },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<Layout
+  title={`Dynamicbean APIs — ${TOTAL_APIS} Free Public APIs for Developers`}
+  description={`Explore ${TOTAL_APIS.toLocaleString()} free public APIs across ${TOTAL_CATEGORIES} categories on Dynamicbean APIs. Direct docs links, auth, HTTPS and CORS details for every API.`}
+  jsonLd={jsonLd}
+>
+  <Nav />
+
+  <main class="max-w-6xl mx-auto">
+    <section class="pt-8 md:pt-16 pb-10" id="intro">
+      <div class="inline-flex flex-wrap items-center gap-2 text-xs text-[--muted] border border-[--line] rounded-full px-3 py-1.5 mb-6">
+        <FreeBadge />
+        <span>New Year's Day 2027 · Free public API directory for your next build</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.08] text-white">
+        Dynamicbean <span class="shiny-sec">APIs</span>
+      </h1>
+      <p class="mt-5 text-lg md:text-xl text-[--white] max-w-3xl">
+        {TOTAL_APIS.toLocaleString()} free public APIs across {TOTAL_CATEGORIES} categories — each with a dedicated SEO page, real official documentation link, and clear authentication, HTTPS and CORS details.
+      </p>
+      <p class="mt-3 text-sm text-[--muted] max-w-3xl">
+        Owned and operated by <a class="text-[--sec] hover:underline" href={SITE.github} target="_blank" rel="noopener noreferrer">{OWNER.name} ({OWNER.brand} — {OWNER.handle} on GitHub)</a>. No fake endpoints, no invented links — every external link goes to the real provider.
+      </p>
+
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8">
+        {[
+          { label: "Free APIs", value: TOTAL_APIS.toLocaleString() },
+          { label: "Categories", value: String(TOTAL_CATEGORIES) },
+          { label: "No auth required", value: NO_AUTH_COUNT.toLocaleString() },
+          { label: "Dedicated API pages", value: TOTAL_APIS.toLocaleString() },
+        ].map((stat) => (
+          <div class="rounded-xl border border-[--line] bg-[--surface] px-4 py-3">
+            <dt class="text-xs text-[--muted]">{stat.label}</dt>
+            <dd class="text-2xl font-semibold text-white mt-0.5">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="pb-12" id="directory" aria-labelledby="directory-heading">
+      <h2 id="directory-heading" class="text-2xl font-semibold mb-4">Find a free API</h2>
+      <SearchBox />
+    </section>
+
+    <section class="py-10 border-t border-[--line]" id="categories" aria-labelledby="categories-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+        <div>
+          <h2 id="categories-heading" class="text-2xl md:text-3xl font-semibold">Browse by category</h2>
+          <p class="text-sm text-[--muted] mt-1">{TOTAL_CATEGORIES} topic clusters with dedicated pages and full API lists.</p>
+        </div>
+        <FreeBadge size="md" />
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        {CATEGORIES.map((category) => (
+          <a
+            href={`${baseUrl}category/${category.slug}/`}
+            class="flex items-center justify-between gap-2 rounded-xl border border-[--line] bg-[--surface] px-4 py-3 hover:border-[--sec]/50 transition-colors group"
+          >
+            <span class="text-sm font-medium text-white group-hover:text-[--sec] transition-colors">{category.name}</span>
+            <span class="text-xs text-[--muted] tabular-nums">{category.count}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="py-10 border-t border-[--line]" id="featured" aria-labelledby="featured-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+        <div>
+          <h2 id="featured-heading" class="text-2xl md:text-3xl font-semibold">Popular free APIs with no authentication</h2>
+          <p class="text-sm text-[--muted] mt-1">A starter sample from the {NO_AUTH_COUNT.toLocaleString()} keyless APIs in the directory.</p>
+        </div>
+        <a href={`${baseUrl}search/`} class="text-sm text-[--sec] hover:underline">Search all {TOTAL_APIS.toLocaleString()} APIs →</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {featured.map((api) => <ApiCard api={api} baseUrl={baseUrl} />)}
+      </div>
+    </section>
+
+    <section class="py-10 border-t border-[--line]" aria-labelledby="how-heading">
+      <h2 id="how-heading" class="text-2xl md:text-3xl font-semibold mb-4">How the Dynamicbean APIs directory works</h2>
+      <ol class="grid grid-cols-1 md:grid-cols-3 gap-4 list-none">
+        {[
+          { n: "1", h: "Pick a category or search", p: `Filter ${TOTAL_APIS.toLocaleString()} free APIs by keyword, topic or whether they require authentication.` },
+          { n: "2", h: "Check the API facts", p: "Each dedicated page lists authentication, HTTPS, CORS status and a direct answer to what the API does." },
+          { n: "3", h: "Open official documentation", p: "Follow the real provider link for endpoints, rate limits, keys and terms of service." },
+        ].map((step) => (
+          <li class="rounded-2xl border border-[--line] bg-[--surface] p-5">
+            <span class="text-[--sec] font-semibold text-sm">STEP {step.n}</span>
+            <h3 class="font-semibold text-white mt-2">{step.h}</h3>
+            <p class="text-sm text-[--muted] mt-1">{step.p}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="text-sm text-[--muted] mt-6">
+        Looking for a specific topic? Start with <a class="text-[--sec] hover:underline" href={`${baseUrl}category/weather/`}>weather APIs</a>, <a class="text-[--sec] hover:underline" href={`${baseUrl}category/cryptocurrency/`}>cryptocurrency APIs</a>, <a class="text-[--sec] hover:underline" href={`${baseUrl}category/animals/`}>animal APIs</a> or <a class="text-[--sec] hover:underline" href={`${baseUrl}category/development/`}>developer APIs</a>.
+      </p>
+    </section>
+
+    <Faq items={faqs} />
+  </main>
+
+  <Footer />
+</Layout>

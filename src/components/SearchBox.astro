@@ -1,0 +1,171 @@
+---
+interface Props {
+  id?: string;
+  readQuery?: boolean;
+}
+
+const { id = "api-search", readQuery = false } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<div class="rounded-2xl border border-[--line] bg-[--surface] p-4 md:p-6" data-search-root={id} data-read-query={readQuery ? "true" : "false"}>
+  <form role="search" class="grid grid-cols-1 md:grid-cols-[1fr_200px_auto] gap-3" data-search-form>
+    <label class="relative block">
+      <span class="sr-only">Search free public APIs</span>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[--muted]" aria-hidden="true">
+        <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+      </svg>
+      <input
+        type="search"
+        name="q"
+        placeholder="Search 2,800+ free APIs (e.g. weather, cat facts, crypto)"
+        autocomplete="off"
+        aria-label="Search free public APIs"
+        data-search-input
+        class="w-full rounded-xl bg-[--background] border border-[--line] pl-11 pr-4 py-3 text-sm text-white placeholder:text-[--muted] focus:outline-none focus:border-[--sec]"
+      />
+    </label>
+
+    <label class="block">
+      <span class="sr-only">Filter by category</span>
+      <select name="category" data-search-category class="w-full rounded-xl bg-[--background] border border-[--line] px-3 py-3 text-sm text-white focus:outline-none focus:border-[--sec]">
+        <option value="">All categories</option>
+      </select>
+    </label>
+
+    <label class="flex items-center gap-2 rounded-xl bg-[--background] border border-[--line] px-4 py-3 text-sm text-[--muted] cursor-pointer select-none">
+      <input type="checkbox" name="noauth" data-search-noauth class="accent-[--sec] size-4" />
+      <span>No auth</span>
+    </label>
+  </form>
+
+  <div class="flex items-center justify-between gap-4 mt-4 text-xs text-[--muted]">
+    <p data-search-status aria-live="polite">Loading free API index…</p>
+    <a href={`${baseUrl}#categories`} class="hidden sm:inline hover:text-white transition-colors">Browse all categories →</a>
+  </div>
+
+  <ul data-search-results class="mt-3 divide-y divide-[--line]"></ul>
+  <p data-search-more class="text-xs text-[--muted] mt-3 hidden"></p>
+</div>
+
+<script define:vars={{ baseUrl: import.meta.env.BASE_URL.replace(/\/?$/, "/") }} is:inline>
+  (() => {
+    const root = document.querySelector('[data-search-root]');
+    if (!root) return;
+
+    const input = root.querySelector('[data-search-input]');
+    const categorySelect = root.querySelector('[data-search-category]');
+    const noAuth = root.querySelector('[data-search-noauth]');
+    const status = root.querySelector('[data-search-status]');
+    const results = root.querySelector('[data-search-results]');
+    const more = root.querySelector('[data-search-more]');
+    const readQuery = root.getAttribute('data-read-query') === 'true';
+    let index = [];
+    let loaded = false;
+
+    const escapeHtml = (str) =>
+      String(str).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+    const render = () => {
+      if (!loaded) return;
+      const q = (input.value || '').trim().toLowerCase();
+      const cat = categorySelect.value;
+      const onlyNoAuth = noAuth.checked;
+      const terms = q.split(/\s+/).filter(Boolean);
+
+      if (readQuery) {
+        const url = new URL(window.location.href);
+        if (q) url.searchParams.set('q', input.value.trim());
+        else url.searchParams.delete('q');
+        if (cat) url.searchParams.set('category', cat);
+        else url.searchParams.delete('category');
+        if (onlyNoAuth) url.searchParams.set('noauth', '1');
+        else url.searchParams.delete('noauth');
+        window.history.replaceState(null, '', url);
+      }
+
+      const matches = [];
+      for (const api of index) {
+        if (cat && api.c !== cat) continue;
+        if (onlyNoAuth && api.a !== 0) continue;
+        let score = 0;
+        if (terms.length) {
+          const name = api.n.toLowerCase();
+          const desc = api.d.toLowerCase();
+          const category = api.c.toLowerCase();
+          let ok = true;
+          for (const t of terms) {
+            if (name.startsWith(t)) score += 4;
+            else if (name.includes(t)) score += 3;
+            else if (category.includes(t)) score += 2;
+            else if (desc.includes(t)) score += 1;
+            else { ok = false; break; }
+          }
+          if (!ok) continue;
+        } else {
+          score = api.a === 0 ? 1 : 0;
+        }
+        matches.push({ api, score });
+      }
+
+      matches.sort((a, b) => b.score - a.score || a.api.n.localeCompare(b.api.n));
+      const shown = matches.slice(0, 40);
+      status.textContent = q || cat || onlyNoAuth
+        ? `${matches.length.toLocaleString()} free API${matches.length === 1 ? '' : 's'} found`
+        : `${index.length.toLocaleString()} free APIs indexed — start typing to filter`;
+
+      if (!shown.length) {
+        results.innerHTML = '<li class="py-6 text-sm text-[--muted]">No APIs matched. Try a broader keyword or clear the filters.</li>';
+        more.classList.add('hidden');
+        return;
+      }
+
+      const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
+      results.innerHTML = shown.map(({ api }) => `
+        <li class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <a href="${base}api/${encodeURIComponent(api.s)}/" class="font-semibold text-white hover:text-[--sec] transition-colors">${escapeHtml(api.n)} API</a>
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-[#a9ff5b]/35 bg-[#a9ff5b]/10 text-[#a9ff5b]">Free</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full border border-white/10 text-[--muted]">${escapeHtml(api.c)}</span>
+              ${api.a === 0 ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full border border-white/10 text-[--muted]">No auth</span>' : ''}
+            </div>
+            <p class="text-xs text-[--muted] mt-1">${escapeHtml(api.d)}</p>
+          </div>
+          <a href="${base}api/${encodeURIComponent(api.s)}/" class="text-xs font-medium text-[--sec] hover:underline shrink-0">Details →</a>
+        </li>`).join('');
+
+      if (matches.length > shown.length) {
+        more.textContent = `Showing the top 40 of ${matches.length.toLocaleString()} matches. Narrow your search or browse categories for the rest.`;
+        more.classList.remove('hidden');
+      } else {
+        more.classList.add('hidden');
+      }
+    };
+
+    const load = async () => {
+      try {
+        const res = await fetch(`${baseUrl}search-index.json`);
+        const data = await res.json();
+        index = data.apis || [];
+        categorySelect.innerHTML = '<option value="">All categories</option>' +
+          (data.categories || []).map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        loaded = true;
+        const params = new URLSearchParams(window.location.search);
+        input.value = params.get('q') || '';
+        categorySelect.value = params.get('category') || '';
+        noAuth.checked = params.get('noauth') === '1';
+        render();
+      } catch (err) {
+        status.textContent = 'Search index could not be loaded. Browse categories instead.';
+      }
+    };
+
+    input.addEventListener('input', render);
+    categorySelect.addEventListener('change', render);
+    noAuth.addEventListener('change', render);
+    root.querySelector('[data-search-form]').addEventListener('submit', (e) => e.preventDefault());
+
+    load();
+  })();
+</script>

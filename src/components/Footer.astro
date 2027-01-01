@@ -1,0 +1,74 @@
+---
+import { OWNER, SITE, SOCIALS } from "../config/site";
+import FreeBadge from "./FreeBadge.astro";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="w-full py-12 mt-16 border-t border-[--line]">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+      <div class="space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="size-8 rounded-lg bg-[--sec] text-[--background] font-bold grid place-items-center">D</span>
+          <span class="font-semibold text-lg">{SITE.name}</span>
+          <FreeBadge />
+        </div>
+        <p class="text-sm text-[--muted] max-w-sm">
+          A fast, searchable directory of {SITE.description}
+        </p>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Directory</h2>
+        <ul class="space-y-2 text-sm text-[--muted]">
+          <li><a class="hover:text-white transition-colors" href={`${baseUrl}#directory`}>All free APIs</a></li>
+          <li><a class="hover:text-white transition-colors" href={`${baseUrl}#categories`}>Browse categories</a></li>
+          <li><a class="hover:text-white transition-colors" href={`${baseUrl}search/`}>Search APIs</a></li>
+          <li><a class="hover:text-white transition-colors" href={`${baseUrl}sitemap.xml`}>XML sitemap</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">Project</h2>
+        <ul class="space-y-2 text-sm text-[--muted]">
+          <li><a class="hover:text-white transition-colors" href={`${baseUrl}about/`}>About</a></li>
+          <li><a class="hover:text-white transition-colors" href={`${baseUrl}contact/`}>Contact</a></li>
+          <li><a class="hover:text-white transition-colors" href={`${baseUrl}privacy/`}>Privacy policy</a></li>
+          <li><a class="hover:text-white transition-colors" href={`${baseUrl}terms/`}>Terms of service</a></li>
+          <li><a class="hover:text-white transition-colors" href={SITE.repository} target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">
+        Follow the owner — {OWNER.name} ({OWNER.brand})
+      </h2>
+      <ul class="flex flex-wrap gap-2">
+        {SOCIALS.map((social) => (
+          <li>
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block rounded-full border border-[--line] px-3.5 py-1.5 text-xs text-[--muted] hover:text-white hover:border-[--sec] transition-colors"
+            >
+              {social.label}: {social.handle}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mt-10 pt-6 border-t border-[--line] flex flex-col md:flex-row justify-between gap-3 text-xs text-[--muted]">
+      <p>Copyright © {currentYear} {OWNER.name} ({OWNER.brand}). All rights reserved.</p>
+      <p>
+        Owned and operated by
+        <a class="text-[--sec] hover:underline" href={SITE.github} target="_blank" rel="noopener noreferrer">{OWNER.name} — {OWNER.handle} on GitHub</a>.
+        Catalogue data may not be scraped or republished. Each API belongs to its respective provider.
+      </p>
+    </div>
+  </div>
+</footer>

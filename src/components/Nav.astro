@@ -1,0 +1,72 @@
+---
+import { SITE } from "../config/site";
+import FreeBadge from "./FreeBadge.astro";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const path = Astro.url.pathname.replace(/\/$/, "");
+
+const links = [
+  { label: "Directory", href: `${baseUrl}#directory`, match: (p: string) => p === "" || p === baseUrl.replace(/\/$/, "") },
+  { label: "Categories", href: `${baseUrl}#categories`, match: (p: string) => p.includes("/category") },
+  { label: "Search", href: `${baseUrl}search/`, match: (p: string) => p.includes("/search") },
+  { label: "About", href: `${baseUrl}about/`, match: (p: string) => p.includes("/about") },
+];
+
+const isActive = (item: (typeof links)[number]) => item.match(path);
+---
+
+<div class="flex justify-center w-full">
+  <nav
+    aria-label="Main navigation"
+    class="fixed left-1/2 -translate-x-1/2 z-[100] bg-[#101010e8] border border-[--line] backdrop-blur-xl transition-all duration-300 md:top-4 md:bottom-auto bottom-0 md:rounded-full rounded-t-2xl w-full md:w-auto"
+  >
+    <div class="flex items-center justify-between md:justify-center gap-4 md:gap-8 px-4 py-2.5 md:px-6">
+      <a href={`${baseUrl}`} class="flex items-center gap-2 shrink-0" aria-label="Dynamicbean APIs home">
+        <span class="size-7 rounded-lg bg-[--sec] text-[--background] font-bold grid place-items-center text-sm">D</span>
+        <span class="font-semibold text-sm md:text-base whitespace-nowrap">Dynamicbean<span class="text-[--sec]"> APIs</span></span>
+        <span class="hidden sm:inline-flex"><FreeBadge /></span>
+      </a>
+
+      <ul class="hidden md:flex items-center gap-6 text-sm">
+        {links.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item) ? "page" : undefined}
+              class:list={[
+                "transition-colors hover:text-white",
+                isActive(item) ? "text-white font-semibold" : "text-[--muted]",
+              ]}
+            >{item.label}</a>
+          </li>
+        ))}
+        <li>
+          <a
+            href={SITE.repository}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[--muted] hover:text-white transition-colors"
+          >GitHub</a>
+        </li>
+      </ul>
+
+      <a
+        href={`${baseUrl}#directory`}
+        class="md:hidden text-xs font-medium px-3 py-1.5 rounded-full border border-[--sec]/40 text-[--sec]"
+      >Browse</a>
+    </div>
+
+    <ul class="flex md:hidden items-center justify-around border-t border-[--line] px-2 py-1.5 text-[11px]">
+      {links.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class:list={["px-3 py-1 rounded-lg", isActive(item) ? "text-white bg-white/10" : "text-[--muted]"]}
+          >{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<div class="hidden md:block h-20"></div>

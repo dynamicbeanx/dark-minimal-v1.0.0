@@ -1,0 +1,77 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import FreeBadge from "../../components/FreeBadge.astro";
+import { OWNER, SITE, SOCIALS } from "../../config/site";
+import { TOTAL_APIS, TOTAL_CATEGORIES, NO_AUTH_COUNT } from "../../data/catalog";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Layout
+  title="About Dynamicbean APIs — Free Public API Directory"
+  description="Learn how Dynamicbean APIs organizes 2,800+ free public APIs, where the data comes from, and how each API page is built for developers and search engines."
+>
+  <Nav />
+
+  <main class="max-w-3xl mx-auto pt-6 md:pt-10">
+    <div class="mb-4"><FreeBadge size="md" /></div>
+    <h1 class="text-3xl md:text-5xl font-semibold text-white">About Dynamicbean APIs</h1>
+    <p class="mt-5 text-lg text-[--white]">
+      Dynamicbean APIs is a free, static, search-friendly directory of {TOTAL_APIS.toLocaleString()} public APIs across {TOTAL_CATEGORIES} categories, including {NO_AUTH_COUNT.toLocaleString()} that require no authentication.
+    </p>
+
+    <h2 class="text-2xl font-semibold mt-10 mb-3">Who owns Dynamicbean APIs</h2>
+    <p class="text-[--muted] leading-relaxed">
+      Dynamicbean APIs is owned and operated by <span class="text-[--white]">{OWNER.name}</span>, popularly known as {OWNER.brand} ({OWNER.handle}) — a Nigerian {OWNER.role.toLowerCase()} and university student (Cybersecurity,
+      Adekunle Ajasin University) behind
+      <a class="text-[--sec] hover:underline" href={OWNER.website} target="_blank" rel="noopener noreferrer">dynamicbean.name.ng</a>
+      (DynamicBean — Beyond Technology) and the documented project
+      <a class="text-[--sec] hover:underline" href="https://aauagigforce.totalh.net" target="_blank" rel="noopener noreferrer">AAUA Gig Force</a>.
+      All API names, descriptions, external documentation links and authentication, HTTPS and CORS attributes in
+      this catalogue are compiled and maintained by him. We do not invent endpoints, demo links or provider URLs —
+      every external link on this site goes to the real provider.
+    </p>
+
+    <h2 class="text-2xl font-semibold mt-10 mb-3">Official accounts</h2>
+    <p class="text-[--muted] leading-relaxed mb-4">
+      These are the only official {OWNER.brand} ({OWNER.handle}) accounts and links. Anyone else claiming to be {OWNER.name} or {OWNER.brand} outside this list is not official — never send money, passwords or verification
+      codes to impersonators.
+    </p>
+    <ul class="space-y-2 text-[--muted]">
+      {SOCIALS.map((social) => (
+        <li>
+          <a class="text-[--sec] hover:underline" href={social.href} target="_blank" rel="noopener noreferrer">{social.label}</a>
+          {" — "}{social.handle}
+        </li>
+      ))}
+    </ul>
+
+    <h2 class="text-2xl font-semibold mt-10 mb-3">What each API page includes</h2>
+    <ul class="list-disc pl-5 space-y-2 text-[--muted]">
+      <li>A dedicated, canonical URL for every API so it can be indexed and linked directly.</li>
+      <li>A direct answer describing what the API does in the first paragraph.</li>
+      <li>Verified authentication, HTTPS and CORS facts plus a real link to official documentation.</li>
+      <li>Structured data (Schema.org JSON-LD), breadcrumbs and answers to common questions.</li>
+      <li>Related APIs in the same category for deeper discovery.</li>
+    </ul>
+
+    <h2 class="text-2xl font-semibold mt-10 mb-3">Built with Astro</h2>
+    <p class="text-[--muted] leading-relaxed">
+      The site is pre-rendered to static HTML with Astro and Tailwind CSS: no tracking scripts, no heavyweight frameworks in the browser and fast page loads. Source code is available at
+      <a class="text-[--sec] hover:underline" href={SITE.repository} target="_blank" rel="noopener noreferrer">{SITE.repository}</a>.
+    </p>
+
+    <h2 class="text-2xl font-semibold mt-10 mb-3">Disclaimer</h2>
+    <p class="text-[--muted] leading-relaxed">
+      Dynamicbean APIs is an independent directory and is not affiliated with the API providers listed here. Each provider controls its own availability, pricing tiers, rate limits and terms of service. Free listings may change; always verify details in the official documentation before use.
+    </p>
+
+    <p class="mt-10 text-sm text-[--muted]">
+      <a class="text-[--sec] hover:underline" href={`${baseUrl}#directory`}>← Back to the directory</a>
+    </p>
+  </main>
+
+  <Footer />
+</Layout>
