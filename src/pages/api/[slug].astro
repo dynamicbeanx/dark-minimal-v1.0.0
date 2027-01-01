@@ -1,0 +1,188 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import FreeBadge from "../../components/FreeBadge.astro";
+import ApiCard from "../../components/ApiCard.astro";
+import Faq from "../../components/Faq.astro";
+import { SITE } from "../../config/site";
+import {
+  APIS,
+  apiDescription,
+  apiH1,
+  apiFaqs,
+  apiTitle,
+  authLabel,
+  corsLabel,
+  getCategory,
+  getCategoryApis,
+  getRelatedApis,
+  sentence,
+} from "../../data/catalog";
+
+export function getStaticPaths() {
+  return APIS.map((api) => ({ params: { slug: api.slug }, props: { api } }));
+}
+
+const { api } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const origin = Astro.site?.toString() ?? "https://dynamicbeanx.github.io/dynamicbean-apis/";
+const category = getCategory(api.category);
+const categoryUrl = `${baseUrl}category/${api.category}/`;
+const pageUrl = `${baseUrl}api/${api.slug}/`;
+const faqs = apiFaqs(api);
+const related = getRelatedApis(api, 6);
+const siblings = getCategoryApis(api.category);
+const idx = siblings.findIndex((item) => item.slug === api.slug);
+const prev = idx > 0 ? siblings[idx - 1] : undefined;
+const next = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : undefined;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: apiTitle(api),
+    url: new URL(pageUrl, origin).toString(),
+    description: apiDescription(api),
+    inLanguage: "en",
+    isPartOf: { "@type": "WebSite", name: SITE.name, url: origin },
+    about: { "@type": "Thing", name: apiH1(api), description: api.description },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: apiH1(api),
+    description: api.description,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Web",
+    url: api.url,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: "Free public API" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: origin },
+      { "@type": "ListItem", position: 2, name: api.categoryName, item: new URL(categoryUrl, origin).toString() },
+      { "@type": "ListItem", position: 3, name: apiH1(api), item: new URL(pageUrl, origin).toString() },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<Layout title={apiTitle(api)} description={apiDescription(api)} jsonLd={jsonLd}>
+  <Nav />
+
+  <main class="max-w-6xl mx-auto pt-6 md:pt-10">
+    <nav aria-label="Breadcrumb" class="text-xs text-[--muted] flex flex-wrap items-center gap-2 mb-8">
+      <a href={`${baseUrl}`} class="hover:text-white">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href={categoryUrl} class="hover:text-white">{api.categoryName}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-[--white]" aria-current="page">{apiH1(api)}</span>
+    </nav>
+
+    <article>
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <FreeBadge size="md" />
+        <span class="text-xs px-3 py-1 rounded-full border border-[--line] text-[--muted]">{api.categoryName}</span>
+        <span class="text-xs px-3 py-1 rounded-full border border-[--line] text-[--muted]">{authLabel(api.auth)}</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-white">{apiH1(api)}</h1>
+
+      <p class="mt-5 text-lg text-[--white] max-w-3xl">
+        {api.name} is a free {api.categoryName.toLowerCase()} API. {sentence(api.description)}.
+      </p>
+      <p class="mt-3 text-sm text-[--muted]">
+        Listing verified from <a class="text-[--sec] hover:underline" href={SITE.source} target="_blank" rel="noopener noreferrer">{SITE.sourceName}</a>. The API itself is hosted and maintained by its provider; use the official documentation link below for endpoints and terms.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mt-7">
+        <a
+          href={api.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          class="inline-flex items-center gap-2 rounded-full bg-[--sec] text-[--background] font-semibold px-6 py-3 text-sm hover:brightness-110 transition"
+        >
+          Open official {api.name} docs ↗
+        </a>
+        <a
+          href={categoryUrl}
+          class="inline-flex items-center gap-2 rounded-full border border-[--line] bg-[--surface] px-6 py-3 text-sm text-[--white] hover:border-[--sec]/50 transition"
+        >
+          More {api.categoryName} APIs
+        </a>
+      </div>
+
+      <section class="mt-12" aria-labelledby="facts-heading">
+        <h2 id="facts-heading" class="text-2xl font-semibold mb-4">{api.name} API details</h2>
+        <div class="rounded-2xl border border-[--line] bg-[--surface] overflow-hidden">
+          <table class="w-full text-sm text-left">
+            <caption class="sr-only">Verified facts about the {api.name} API</caption>
+            <tbody class="divide-y divide-[--line]">
+              <tr>
+                <th scope="row" class="px-5 py-3.5 font-medium text-[--muted] w-48">Cost</th>
+                <td class="px-5 py-3.5"><FreeBadge /> <span class="ml-2 text-[--white]">Free public API</span></td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-5 py-3.5 font-medium text-[--muted]">Authentication</th>
+                <td class="px-5 py-3.5 text-[--white]">{authLabel(api.auth)}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-5 py-3.5 font-medium text-[--muted]">HTTPS</th>
+                <td class="px-5 py-3.5 text-[--white]">{api.https === "Yes" ? "Yes — supported" : "No — not listed as supported"}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-5 py-3.5 font-medium text-[--muted]">CORS</th>
+                <td class="px-5 py-3.5 text-[--white]">{corsLabel(api.cors)}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-5 py-3.5 font-medium text-[--muted]">Category</th>
+                <td class="px-5 py-3.5"><a href={categoryUrl} class="text-[--sec] hover:underline">{api.categoryName} APIs</a>{category ? ` (${category.count} APIs)` : ""}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-5 py-3.5 font-medium text-[--muted]">Official documentation</th>
+                <td class="px-5 py-3.5 break-all">
+                  <a href={api.url} target="_blank" rel="noopener noreferrer nofollow" class="text-[--sec] hover:underline">{api.url}</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-[--muted] mt-3">
+          Rate limits, response formats, API keys and commercial-use rules are defined by the provider in the official documentation.
+        </p>
+      </section>
+
+      <Faq items={faqs} title={`${api.name} API — frequently asked questions`} />
+    </article>
+
+    <nav aria-label="Adjacent APIs in category" class="flex flex-wrap justify-between gap-3 mt-10 pt-6 border-t border-[--line] text-sm">
+      {prev ? (
+        <a href={`${baseUrl}api/${prev.slug}/`} class="text-[--sec] hover:underline">← {prev.name} API</a>
+      ) : <span />}
+      {next ? (
+        <a href={`${baseUrl}api/${next.slug}/`} class="text-[--sec] hover:underline">{next.name} API →</a>
+      ) : <span />}
+    </nav>
+
+    <section class="mt-12 pt-10 border-t border-[--line]" aria-labelledby="related-heading">
+      <h2 id="related-heading" class="text-2xl font-semibold mb-6">Related free {api.categoryName} APIs</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {related.map((item) => <ApiCard api={item} baseUrl={baseUrl} />)}
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>

@@ -1,0 +1,49 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import { SITE } from "../../config/site";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Layout
+  title="Privacy Policy — Dynamicbean APIs"
+  description="How Dynamicbean APIs handles data: a static, client-side directory with no accounts, no tracking cookies and no server-side collection of search queries."
+>
+  <Nav />
+
+  <main class="max-w-3xl mx-auto pt-6 md:pt-10">
+    <h1 class="text-3xl md:text-5xl font-semibold text-white">Privacy Policy</h1>
+    <p class="mt-5 text-sm text-[--muted]">Last updated: January 2027</p>
+
+    <div class="mt-8 space-y-6 text-[--muted] leading-relaxed">
+      <section>
+        <h2 class="text-xl font-semibold text-white mb-2">Static site, no accounts</h2>
+        <p>Dynamicbean APIs is a pre-rendered static website. There are no user accounts, sign-ups, logins, payment forms or contact forms that submit personal data to this site.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-semibold text-white mb-2">Search and filtering</h2>
+        <p>Search and category filtering run entirely in your browser using a downloadable JSON index. Your search terms are not sent to a server by this website.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-semibold text-white mb-2">External links</h2>
+        <p>Links to API documentation and to the source repository leave this site. Those providers have their own privacy policies and may use cookies or analytics; Dynamicbean APIs does not control them.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-semibold text-white mb-2">Hosting and logs</h2>
+        <p>The site is hosted on GitHub Pages, which may record standard web-server request logs (such as IP address and user agent) in accordance with GitHub's privacy practices.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-semibold text-white mb-2">Questions</h2>
+        <p>Questions about this policy can be raised in the <a class="text-[--sec] hover:underline" href={SITE.issues} target="_blank" rel="noopener noreferrer">project issue tracker</a>.</p>
+      </section>
+    </div>
+
+    <p class="mt-10 text-sm text-[--muted]">
+      <a class="text-[--sec] hover:underline" href={`${baseUrl}#directory`}>← Back to the directory</a>
+    </p>
+  </main>
+
+  <Footer />
+</Layout>

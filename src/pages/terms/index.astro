@@ -1,0 +1,45 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import { SITE } from "../../config/site";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Layout
+  title="Terms of Service — Dynamicbean APIs"
+  description="Terms for using the Dynamicbean APIs free public API directory, including third-party API terms and data attribution."
+>
+  <Nav />
+
+  <main class="max-w-3xl mx-auto pt-6 md:pt-10">
+    <h1 class="text-3xl md:text-5xl font-semibold text-white">Terms of Service</h1>
+    <p class="mt-5 text-sm text-[--muted]">Last updated: January 2027</p>
+
+    <div class="mt-8 space-y-6 text-[--muted] leading-relaxed">
+      <section>
+        <h2 class="text-xl font-semibold text-white mb-2">Directory information</h2>
+        <p>Dynamicbean APIs provides directory information for free public APIs, "as is", without warranty of any kind. Listings may be incomplete or become outdated as providers change their services. Verify current details in the official provider documentation before relying on any API.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-semibold text-white mb-2">Third-party APIs</h2>
+        <p>This site does not host, operate or proxy any listed API. Your use of a third-party API is governed by that provider's own terms, rate limits and acceptable-use policy. "Free" describes directory listings; providers may introduce keys, quotas or paid tiers.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-semibold text-white mb-2">Attribution and license</h2>
+        <p>Directory data is derived from <a class="text-[--sec] hover:underline" href={SITE.source} target="_blank" rel="noopener noreferrer">{SITE.sourceName}</a>, distributed under the MIT License. Site source code is available at <a class="text-[--sec] hover:underline" href={SITE.repository} target="_blank" rel="noopener noreferrer">{SITE.repository}</a>.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-semibold text-white mb-2">Acceptable use</h2>
+        <p>Do not use this directory to distribute malware, scrape or overload hosting infrastructure, or misrepresent API providers. Corrections and takedown requests can be submitted in the <a class="text-[--sec] hover:underline" href={SITE.issues} target="_blank" rel="noopener noreferrer">project issue tracker</a>.</p>
+      </section>
+    </div>
+
+    <p class="mt-10 text-sm text-[--muted]">
+      <a class="text-[--sec] hover:underline" href={`${baseUrl}#directory`}>← Back to the directory</a>
+    </p>
+  </main>
+
+  <Footer />
+</Layout>

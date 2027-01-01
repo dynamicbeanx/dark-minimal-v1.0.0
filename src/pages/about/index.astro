@@ -1,0 +1,58 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import FreeBadge from "../../components/FreeBadge.astro";
+import { SITE } from "../../config/site";
+import { TOTAL_APIS, TOTAL_CATEGORIES, NO_AUTH_COUNT } from "../../data/catalog";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Layout
+  title="About Dynamicbean APIs — Free Public API Directory"
+  description="Learn how Dynamicbean APIs organizes 2,800+ free public APIs, where the data comes from, and how each API page is built for developers and search engines."
+>
+  <Nav />
+
+  <main class="max-w-3xl mx-auto pt-6 md:pt-10">
+    <div class="mb-4"><FreeBadge size="md" /></div>
+    <h1 class="text-3xl md:text-5xl font-semibold text-white">About Dynamicbean APIs</h1>
+    <p class="mt-5 text-lg text-[--white]">
+      Dynamicbean APIs is a free, static, search-friendly directory of {TOTAL_APIS.toLocaleString()} public APIs across {TOTAL_CATEGORIES} categories, including {NO_AUTH_COUNT.toLocaleString()} that require no authentication.
+    </p>
+
+    <h2 class="text-2xl font-semibold mt-10 mb-3">Where the data comes from</h2>
+    <p class="text-[--muted] leading-relaxed">
+      All API names, descriptions, external documentation links and authentication, HTTPS and CORS attributes are extracted from the community-maintained
+      <a class="text-[--sec] hover:underline" href={SITE.source} target="_blank" rel="noopener noreferrer">{SITE.sourceName}</a>
+      repository (MIT License). We do not invent endpoints, demo links or provider URLs. Every external link on this site is copied directly from that source.
+    </p>
+
+    <h2 class="text-2xl font-semibold mt-10 mb-3">What each API page includes</h2>
+    <ul class="list-disc pl-5 space-y-2 text-[--muted]">
+      <li>A dedicated, canonical URL for every API so it can be indexed and linked directly.</li>
+      <li>A direct answer describing what the API does in the first paragraph.</li>
+      <li>Verified authentication, HTTPS and CORS facts plus a real link to official documentation.</li>
+      <li>Structured data (Schema.org JSON-LD), breadcrumbs and answers to common questions.</li>
+      <li>Related APIs in the same category for deeper discovery.</li>
+    </ul>
+
+    <h2 class="text-2xl font-semibold mt-10 mb-3">Built with Astro</h2>
+    <p class="text-[--muted] leading-relaxed">
+      The site is pre-rendered to static HTML with Astro and Tailwind CSS: no tracking scripts, no heavyweight frameworks in the browser and fast page loads. Source code is available at
+      <a class="text-[--sec] hover:underline" href={SITE.repository} target="_blank" rel="noopener noreferrer">{SITE.repository}</a>.
+    </p>
+
+    <h2 class="text-2xl font-semibold mt-10 mb-3">Disclaimer</h2>
+    <p class="text-[--muted] leading-relaxed">
+      Dynamicbean APIs is an independent directory and is not affiliated with the API providers listed here. Each provider controls its own availability, pricing tiers, rate limits and terms of service. Free listings may change; always verify details in the official documentation before use.
+    </p>
+
+    <p class="mt-10 text-sm text-[--muted]">
+      <a class="text-[--sec] hover:underline" href={`${baseUrl}#directory`}>← Back to the directory</a>
+    </p>
+  </main>
+
+  <Footer />
+</Layout>

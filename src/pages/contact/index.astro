@@ -1,0 +1,50 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import FreeBadge from "../../components/FreeBadge.astro";
+import { SITE } from "../../config/site";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Layout
+  title="Contact Dynamicbean APIs"
+  description="Get in touch with the Dynamicbean APIs project to report an outdated API listing, suggest a category or ask a question."
+>
+  <Nav />
+
+  <main class="max-w-3xl mx-auto pt-6 md:pt-10">
+    <div class="mb-4"><FreeBadge size="md" /></div>
+    <h1 class="text-3xl md:text-5xl font-semibold text-white">Contact</h1>
+    <p class="mt-5 text-lg text-[--white]">
+      Found an outdated listing, a broken external link or a category that should be added? The fastest way to reach the project is through the repository issue tracker.
+    </p>
+
+    <div class="mt-8 rounded-2xl border border-[--line] bg-[--surface] p-6 space-y-4">
+      <h2 class="text-xl font-semibold">Open an issue</h2>
+      <p class="text-sm text-[--muted]">
+        Report corrections, request features or ask questions in the public issue tracker. Include the API name and its directory page link so it can be checked quickly.
+      </p>
+      <a
+        href={SITE.issues}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-block rounded-full bg-[--sec] text-[--background] font-semibold px-5 py-2.5 text-sm hover:brightness-110 transition"
+      >Open an issue on GitHub ↗</a>
+    </div>
+
+    <div class="mt-6 rounded-2xl border border-[--line] bg-[--surface] p-6 space-y-3">
+      <h2 class="text-xl font-semibold">API listing corrections</h2>
+      <p class="text-sm text-[--muted]">
+        Dynamicbean APIs mirrors the community-curated <a class="text-[--sec] hover:underline" href={SITE.source} target="_blank" rel="noopener noreferrer">{SITE.sourceName}</a> catalogue. Corrections to an API's name, description, authentication, HTTPS or CORS status should be submitted upstream so every directory using the source benefits.
+      </p>
+    </div>
+
+    <p class="mt-10 text-sm text-[--muted]">
+      <a class="text-[--sec] hover:underline" href={`${baseUrl}#directory`}>← Back to the directory</a>
+    </p>
+  </main>
+
+  <Footer />
+</Layout>

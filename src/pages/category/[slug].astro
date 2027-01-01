@@ -1,0 +1,114 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import FreeBadge from "../../components/FreeBadge.astro";
+import ApiCard from "../../components/ApiCard.astro";
+import CategoryFilter from "../../components/CategoryFilter.astro";
+import Faq from "../../components/Faq.astro";
+import { SITE } from "../../config/site";
+import {
+  CATEGORIES,
+  categoryDescription,
+  categoryFaqs,
+  categoryTitle,
+  getCategoryApis,
+} from "../../data/catalog";
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({ params: { slug: category.slug }, props: { category } }));
+}
+
+const { category } = Astro.props;
+const apis = getCategoryApis(category.slug);
+const noAuthApis = apis.filter((api) => api.auth === "No").length;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const origin = Astro.site?.toString() ?? "https://dynamicbeanx.github.io/dynamicbean-apis/";
+const pageUrl = `${baseUrl}category/${category.slug}/`;
+const faqs = categoryFaqs(category);
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: categoryTitle(category),
+    url: new URL(pageUrl, origin).toString(),
+    description: categoryDescription(category),
+    numberOfItems: apis.length,
+    isPartOf: { "@type": "WebSite", name: SITE.name, url: origin },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: origin },
+      { "@type": "ListItem", position: 2, name: `${category.name} APIs`, item: new URL(pageUrl, origin).toString() },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<Layout title={categoryTitle(category)} description={categoryDescription(category)} jsonLd={jsonLd}>
+  <Nav />
+
+  <main class="max-w-6xl mx-auto pt-6 md:pt-10">
+    <nav aria-label="Breadcrumb" class="text-xs text-[--muted] flex items-center gap-2 mb-8">
+      <a href={`${baseUrl}`} class="hover:text-white">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-[--white]" aria-current="page">{category.name} APIs</span>
+    </nav>
+
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+      <FreeBadge size="md" />
+      <span class="text-xs text-[--muted] px-3 py-1 rounded-full border border-[--line]">{apis.length} APIs · {noAuthApis} with no auth</span>
+    </div>
+
+    <h1 class="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-white">
+      Free {category.name} APIs
+    </h1>
+    <p class="mt-4 text-lg text-[--white] max-w-3xl">
+      Browse {apis.length} free {category.name.toLowerCase()} APIs. Each entry links to its own dedicated page with authentication, HTTPS and CORS details, plus a direct link to official documentation.
+    </p>
+    <p class="mt-2 text-sm text-[--muted]">
+      Source: <a class="text-[--sec] hover:underline" href={SITE.source} target="_blank" rel="noopener noreferrer">{SITE.sourceName}</a>. All APIs are free to explore; check each provider's terms for rate limits and commercial use.
+    </p>
+
+    <div class="mt-8">
+      <CategoryFilter count={apis.length} categoryName={category.name} />
+    </div>
+
+    <section class="mt-6" aria-label={`${category.name} API listings`}>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {apis.map((api) => <ApiCard api={api} baseUrl={baseUrl} />)}
+      </div>
+    </section>
+
+    <section class="mt-12 pt-10 border-t border-[--line]" aria-labelledby="other-categories-heading">
+      <h2 id="other-categories-heading" class="text-2xl font-semibold mb-5">Explore other API categories</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        {CATEGORIES.filter((c) => c.slug !== category.slug).map((c) => (
+          <a
+            href={`${baseUrl}category/${c.slug}/`}
+            class="flex items-center justify-between gap-2 rounded-xl border border-[--line] bg-[--surface] px-4 py-3 text-sm hover:border-[--sec]/50 transition-colors"
+          >
+            <span class="hover:text-[--sec]">{c.name}</span>
+            <span class="text-xs text-[--muted]">{c.count}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <Faq items={faqs} title={`${category.name} APIs — frequently asked questions`} />
+  </main>
+
+  <Footer />
+</Layout>

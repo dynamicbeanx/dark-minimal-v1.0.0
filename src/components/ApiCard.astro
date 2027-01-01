@@ -1,0 +1,47 @@
+---
+import type { ApiEntry } from "../data/catalog";
+import { authLabel, corsLabel, trunc } from "../data/catalog";
+import FreeBadge from "./FreeBadge.astro";
+
+interface Props {
+  api: ApiEntry;
+  baseUrl: string;
+}
+
+const { api, baseUrl } = Astro.props;
+const detailUrl = `${baseUrl}api/${api.slug}/`;
+---
+
+<article
+  data-api-card
+  data-search-text={`${api.name} ${api.description} ${api.categoryName}`}
+  data-noauth={api.auth === "No" ? "true" : "false"}
+  class="group flex flex-col justify-between rounded-2xl border border-[--line] bg-[--surface] p-5 hover:border-[--sec]/50 transition-colors"
+>
+  <div>
+    <div class="flex flex-wrap items-center gap-2 mb-3">
+      <FreeBadge />
+      <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-white/10 text-[--muted]">
+        {api.auth === "No" ? "No auth" : authLabel(api.auth)}
+      </span>
+      <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-white/10 text-[--muted]">
+        {api.categoryName}
+      </span>
+    </div>
+
+    <h3 class="text-lg font-semibold text-white leading-snug mb-2">
+      <a href={detailUrl} class="hover:text-[--sec] transition-colors">{api.name} API</a>
+    </h3>
+    <p class="text-sm text-[--muted] mb-4">{trunc(api.description, 140)}</p>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[--line] text-xs">
+    <span class="text-[--muted]">
+      HTTPS {api.https === "Yes" ? "✓" : "✕"} · {corsLabel(api.cors)}
+    </span>
+    <div class="flex items-center gap-3 font-medium">
+      <a href={detailUrl} class="text-[--sec] hover:underline">Details →</a>
+      <a href={api.url} target="_blank" rel="noopener noreferrer nofollow" class="text-[--muted] hover:text-white transition-colors">Official docs ↗</a>
+    </div>
+  </div>
+</article>
