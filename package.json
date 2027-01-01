@@ -14,7 +14,7 @@
     "refresh-data": "python3 scripts/extract-apis.py"
   },
   "dependencies": {
-    "@astrojs/check": "0.9.10",
+    "@astrojs/check": "0.9.12",
     "@astrojs/tailwind": "6.0.2",
     "astro": "7.2.9",
     "sharp": "0.35.4",
