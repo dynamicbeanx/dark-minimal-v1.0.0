@@ -11,7 +11,7 @@ A free public API directory built with Astro and Tailwind CSS. Every API from th
 
 ## Data source and link policy
 
-All API names, descriptions, documentation URLs, authentication, HTTPS and CORS values are extracted from [public-apis/public-apis](https://github.com/public-apis/public-apis) (MIT License) by `scripts/extract-apis.py` into `src/data/apis.json`.
+All API names, descriptions, documentation URLs, authentication, HTTPS and CORS values are extracted from [public-apis/public-apis](https://github.com/public-apis/public-apis) (MIT License) by `scripts/extract-apis.py` into `src/data/apis.json`. On the website itself, the source credits link to our fork, [dynamicbeanx/public-apis](https://github.com/dynamicbeanx/public-apis) (`SITE.source` in `src/config/site.ts`).
 
 No demo links, placeholder URLs or invented endpoints are generated. Every external API link is copied verbatim from the upstream catalogue, and the only repository links on the site point to this repository and the upstream source.
 

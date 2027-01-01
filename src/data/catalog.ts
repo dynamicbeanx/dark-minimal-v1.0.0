@@ -184,7 +184,7 @@ export function categoryFaqs(category: Category) {
   return [
     {
       q: `Are all ${category.name} APIs free?`,
-      a: `Yes. Every entry in this ${category.name} category is a free public API curated in the ${SITE.sourceName} repository. Free tiers, rate limits and commercial-use terms are set by each provider.`,
+      a: `Yes. Every entry in this ${category.name} category is a free public API curated in ${SITE.sourceName}, our fork of the community public-apis catalogue. Free tiers, rate limits and commercial-use terms are set by each provider.`,
     },
     {
       q: `How many free ${category.name} APIs are listed?`,
