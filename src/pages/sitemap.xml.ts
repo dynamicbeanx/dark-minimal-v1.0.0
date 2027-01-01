@@ -1,10 +1,11 @@
 import type { APIRoute } from "astro";
+import { SITE_ORIGIN } from "../config/site";
 import { APIS, CATEGORIES } from "../data/catalog";
 
 const STATIC_PAGES = ["", "about/", "contact/", "privacy/", "terms/"];
 
 export const GET: APIRoute = ({ site }) => {
-  const origin = (site?.toString() ?? "https://dynamicbeanx.github.io/dynamicbean-apis/").replace(/\/?$/, "/");
+  const origin = (site?.toString() ?? SITE_ORIGIN).replace(/\/?$/, "/");
   const paths = [
     ...STATIC_PAGES,
     ...CATEGORIES.map((c) => `category/${c.slug}/`),

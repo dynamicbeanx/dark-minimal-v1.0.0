@@ -1,15 +1,14 @@
 import type { APIRoute } from "astro";
+import { SITE_ORIGIN } from "../config/site";
 
 export const GET: APIRoute = ({ site }) => {
-  const origin = (site?.toString() ?? "https://dynamicbeanx.github.io/dynamicbean-apis/").replace(
-    /\/?$/,
-    "/",
-  );
+  const origin = (site?.toString() ?? SITE_ORIGIN).replace(/\/?$/, "/");
   const basePath = new URL(origin).pathname.replace(/\/?$/, "/");
   const body = [
     "User-agent: *",
     `Allow: ${basePath}`,
     `Disallow: ${basePath}search/`,
+    `Disallow: ${basePath}search-index.json`,
     "",
     `Sitemap: ${new URL("sitemap.xml", origin).toString()}`,
     "",

@@ -6,7 +6,7 @@ import FreeBadge from "../components/FreeBadge.astro";
 import SearchBox from "../components/SearchBox.astro";
 import ApiCard from "../components/ApiCard.astro";
 import Faq from "../components/Faq.astro";
-import { SITE } from "../config/site";
+import { OWNER, SITE, SITE_ORIGIN } from "../config/site";
 import {
   APIS,
   CATEGORIES,
@@ -16,7 +16,7 @@ import {
 } from "../data/catalog";
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const origin = Astro.site?.toString() ?? "https://dynamicbeanx.github.io/dynamicbean-apis/";
+const origin = Astro.site?.toString() ?? SITE_ORIGIN;
 
 const faqs = [
   {
@@ -25,11 +25,11 @@ const faqs = [
   },
   {
     q: "How do I find a free API for my project?",
-    a: "Use the search box above to filter by keyword, category or no-authentication requirement, or browse the 51 category pages. Every API has its own dedicated page with verified facts from the public-apis repository and a direct link to the provider's official documentation.",
+    a: "Use the search box above to filter by keyword, category or no-authentication requirement, or browse the 51 category pages. Every API has its own dedicated page with verified facts in the Dynamicbean APIs catalogue and a direct link to the provider's official documentation.",
   },
   {
     q: "Where does the API data come from?",
-    a: `All listings are extracted from ${SITE.sourceName} (MIT License), our fork of the community-curated public-apis catalogue. Dynamicbean APIs does not host, proxy or resell any API; every external link points to the real provider documentation.`,
+    a: `All listings are compiled into the Dynamicbean APIs catalogue, owned and maintained by ${OWNER.name} (${OWNER.brand}) — ${OWNER.handle} on GitHub. Dynamicbean APIs does not host, proxy or resell any API; every external link points to the real provider documentation.`,
   },
   {
     q: "Are all listed APIs free and open to use?",
@@ -82,7 +82,7 @@ const jsonLd = [
         {TOTAL_APIS.toLocaleString()} free public APIs across {TOTAL_CATEGORIES} categories — each with a dedicated SEO page, real official documentation link, and clear authentication, HTTPS and CORS details.
       </p>
       <p class="mt-3 text-sm text-[--muted] max-w-3xl">
-        Curated from the community-maintained <a class="text-[--sec] hover:underline" href={SITE.source} target="_blank" rel="noopener noreferrer">{SITE.sourceName}</a> repository. No fake endpoints, no invented links — every external link goes to the real provider.
+        Owned and operated by <a class="text-[--sec] hover:underline" href={SITE.github} target="_blank" rel="noopener noreferrer">{OWNER.name} ({OWNER.brand} — {OWNER.handle} on GitHub)</a>. No fake endpoints, no invented links — every external link goes to the real provider.
       </p>
 
       <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8">

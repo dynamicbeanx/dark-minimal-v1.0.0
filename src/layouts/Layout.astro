@@ -1,5 +1,5 @@
 ---
-import { SITE } from "../config/site";
+import { OWNER, SITE, SITE_ORIGIN, SOCIALS } from "../config/site";
 import { safeJsonLd } from "../data/catalog";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 
 const { title, description, jsonLd, noindex = false } = Astro.props;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const origin = Astro.site?.toString() ?? "https://dynamicbeanx.github.io/dynamicbean-apis/";
+const origin = Astro.site?.toString() ?? SITE_ORIGIN;
 const canonical = new URL(Astro.url.pathname.replace(/\/+$/, "") + "/", origin).toString();
 const ogImage = new URL("og.image.png", origin).toString();
 
@@ -27,7 +27,16 @@ const websiteSchema = {
     name: SITE.name,
     url: origin,
     logo: ogImage,
-    sameAs: [SITE.repository],
+    founder: {
+      "@type": "Person",
+      name: OWNER.name,
+      alternateName: [OWNER.brand, OWNER.handle],
+      url: OWNER.website,
+      email: OWNER.email,
+      jobTitle: OWNER.role,
+      sameAs: SOCIALS.map((social) => social.href),
+    },
+    sameAs: [SITE.repository, SITE.github, ...SOCIALS.map((social) => social.href)],
   },
   potentialAction: {
     "@type": "SearchAction",
@@ -78,6 +87,22 @@ const websiteSchema = {
   </head>
   <body class="bg-[--background] sm:px-16 lg:px-12 px-5">
     <slot />
+    <script is:inline>
+      // Discourage casual browser inspection (right-click / devtools shortcuts).
+      // Static HTML can still be requested directly; this only stops casual in-browser snooping.
+      (function () {
+        function blocked(e) {
+          if (e.type === "contextmenu") { e.preventDefault(); return; }
+          var k = e.key || "";
+          var mod = e.ctrlKey || e.metaKey;
+          if (k === "F12") { e.preventDefault(); return; }
+          if (mod && e.shiftKey && ["I", "J", "C"].indexOf(k.toUpperCase()) > -1) { e.preventDefault(); return; }
+          if (mod && k.toUpperCase() === "U") { e.preventDefault(); return; }
+        }
+        document.addEventListener("contextmenu", blocked);
+        document.addEventListener("keydown", blocked);
+      })();
+    </script>
   </body>
 </html>
 

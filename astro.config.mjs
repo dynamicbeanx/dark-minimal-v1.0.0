@@ -1,18 +1,15 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import tailwind from "@astrojs/tailwind";
+import { SITE_BASE, SITE_ORIGIN } from "./src/config/site.ts";
 
-// Canonical origin for SEO (canonical tags, sitemap, Open Graph, robots.txt).
-// Set SITE_URL to your custom domain when you connect one, e.g.
-//   SITE_URL=https://dynamicbeanapis.com pnpm build
-// Default is the real GitHub Pages origin of this repository.
-const site = process.env.SITE_URL || "https://dynamicbeanx.github.io/dynamicbean-apis/";
-const base = process.env.SITE_BASE || "/dynamicbean-apis";
+// Domain and base path come from src/config/site.ts (single source of
+// truth), overridable at build time via SITE_URL / SITE_BASE env vars.
 
 // https://astro.build/config
 export default defineConfig({
-  site,
-  base,
+  site: SITE_ORIGIN,
+  base: SITE_BASE,
   integrations: [tailwind()],
   vite: {
     resolve: {
@@ -25,6 +22,7 @@ export default defineConfig({
   output: "static",
   build: {
     inlineStylesheets: "auto",
+    sourcemap: false,
   },
   server: {
     host: true,

@@ -38,6 +38,9 @@ jobs:
 
       - name: Build
         run: pnpm run build
+        env:
+          SITE_URL: https://dynamicbeanx.github.io/dynamicbean-apis/
+          SITE_BASE: /dynamicbean-apis
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

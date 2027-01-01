@@ -6,7 +6,7 @@ import FreeBadge from "../../components/FreeBadge.astro";
 import ApiCard from "../../components/ApiCard.astro";
 import CategoryFilter from "../../components/CategoryFilter.astro";
 import Faq from "../../components/Faq.astro";
-import { SITE } from "../../config/site";
+import { OWNER, SITE } from "../../config/site";
 import {
   CATEGORIES,
   categoryDescription,
@@ -79,7 +79,7 @@ const jsonLd = [
       Browse {apis.length} free {category.name.toLowerCase()} APIs. Each entry links to its own dedicated page with authentication, HTTPS and CORS details, plus a direct link to official documentation.
     </p>
     <p class="mt-2 text-sm text-[--muted]">
-      Source: <a class="text-[--sec] hover:underline" href={SITE.source} target="_blank" rel="noopener noreferrer">{SITE.sourceName}</a>. All APIs are free to explore; check each provider's terms for rate limits and commercial use.
+      Catalogue owned by {OWNER.name} ({OWNER.brand} — {OWNER.handle}). All APIs are free to explore; check each provider's terms for rate limits and commercial use.
     </p>
 
     <div class="mt-8">

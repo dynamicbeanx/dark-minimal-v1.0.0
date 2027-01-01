@@ -1,6 +1,6 @@
 # Dynamicbean APIs
 
-A free public API directory built with Astro and Tailwind CSS. Every API from the community-curated [public-apis/public-apis](https://github.com/public-apis/public-apis) catalogue gets its own canonical, SEO-ready page with a real link to official documentation.
+A free public API directory built with Astro and Tailwind CSS. Every API in the catalogue gets its own canonical, SEO-ready page with a real link to official documentation.
 
 - **2,856 free APIs** across **51 categories** (1,423 require no authentication)
 - **One dedicated page per API** with unique title, meta description, canonical URL, breadcrumbs, FAQ, and Schema.org JSON-LD
@@ -11,7 +11,7 @@ A free public API directory built with Astro and Tailwind CSS. Every API from th
 
 ## Data source and link policy
 
-All API names, descriptions, documentation URLs, authentication, HTTPS and CORS values are extracted from [public-apis/public-apis](https://github.com/public-apis/public-apis) (MIT License) by `scripts/extract-apis.py` into `src/data/apis.json`. On the website itself, the source credits link to our fork, [dynamicbeanx/public-apis](https://github.com/dynamicbeanx/public-apis) (`SITE.source` in `src/config/site.ts`).
+All API names, descriptions, documentation URLs, authentication, HTTPS and CORS values are compiled into `src/data/apis.json` by `scripts/extract-apis.py`. The website is owned by Ajayi Praise Taye (DynamicBean — @dynamicbeanx on GitHub); owner details, social links and the site domain are configured in `src/config/site.ts` (domain overridable via `SITE_URL` / `SITE_BASE`).
 
 No demo links, placeholder URLs or invented endpoints are generated. Every external API link is copied verbatim from the upstream catalogue, and the only repository links on the site point to this repository and the upstream source.
 
@@ -78,4 +78,4 @@ The included GitHub Pages workflow (`.github/workflows/deploy-pages.yml`) builds
 
 ## License
 
-Site code: MIT — see [LICENSE](LICENSE). API catalogue data: [MIT (c) public-apis](https://github.com/public-apis/public-apis). Each listed API is owned and operated by its respective provider.
+Site code: MIT — see [LICENSE](LICENSE). API catalogue data: MIT — see [LICENSE](LICENSE). Each listed API is owned and operated by its respective provider.

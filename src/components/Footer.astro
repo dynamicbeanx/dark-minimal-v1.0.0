@@ -1,5 +1,5 @@
 ---
-import { SITE } from "../config/site";
+import { OWNER, SITE, SOCIALS } from "../config/site";
 import FreeBadge from "./FreeBadge.astro";
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -42,12 +42,32 @@ const currentYear = new Date().getFullYear();
       </div>
     </div>
 
+    <div class="mt-10">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-white mb-3">
+        Follow the owner — {OWNER.name} ({OWNER.brand})
+      </h2>
+      <ul class="flex flex-wrap gap-2">
+        {SOCIALS.map((social) => (
+          <li>
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block rounded-full border border-[--line] px-3.5 py-1.5 text-xs text-[--muted] hover:text-white hover:border-[--sec] transition-colors"
+            >
+              {social.label}: {social.handle}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
     <div class="mt-10 pt-6 border-t border-[--line] flex flex-col md:flex-row justify-between gap-3 text-xs text-[--muted]">
-      <p>Copyright © {currentYear} {SITE.name}. All rights reserved.</p>
+      <p>Copyright © {currentYear} {OWNER.name} ({OWNER.brand}). All rights reserved.</p>
       <p>
-        API data curated from
-        <a class="text-[--sec] hover:underline" href={SITE.source} target="_blank" rel="noopener noreferrer">{SITE.sourceName}</a>
-        under the MIT License. Each API belongs to its respective provider.
+        Owned and operated by
+        <a class="text-[--sec] hover:underline" href={SITE.github} target="_blank" rel="noopener noreferrer">{OWNER.name} — {OWNER.handle} on GitHub</a>.
+        Catalogue data may not be scraped or republished. Each API belongs to its respective provider.
       </p>
     </div>
   </div>

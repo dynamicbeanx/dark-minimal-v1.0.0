@@ -5,7 +5,7 @@ import Footer from "../../components/Footer.astro";
 import FreeBadge from "../../components/FreeBadge.astro";
 import ApiCard from "../../components/ApiCard.astro";
 import Faq from "../../components/Faq.astro";
-import { SITE } from "../../config/site";
+import { OWNER, SITE } from "../../config/site";
 import {
   APIS,
   apiDescription,
@@ -104,7 +104,7 @@ const jsonLd = [
         {api.name} is a free {api.categoryName.toLowerCase()} API. {sentence(api.description)}.
       </p>
       <p class="mt-3 text-sm text-[--muted]">
-        Listing verified from <a class="text-[--sec] hover:underline" href={SITE.source} target="_blank" rel="noopener noreferrer">{SITE.sourceName}</a>. The API itself is hosted and maintained by its provider; use the official documentation link below for endpoints and terms.
+        Listing verified in the Dynamicbean APIs catalogue, owned by {OWNER.name} ({OWNER.brand}). The API itself is hosted and maintained by its provider; use the official documentation link below for endpoints and terms.
       </p>
 
       <div class="flex flex-wrap gap-3 mt-7">

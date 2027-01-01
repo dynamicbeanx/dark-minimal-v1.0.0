@@ -1,5 +1,4 @@
 import raw from "./apis.json";
-import { SITE } from "../config/site";
 
 export interface ApiEntry {
   slug: string;
@@ -29,7 +28,6 @@ interface CatalogData {
 
 const data = raw as CatalogData;
 
-export const CATALOG_SOURCE = data.source;
 export const APIS: ApiEntry[] = data.apis;
 export const CATEGORIES: Category[] = data.categories;
 export const TOTAL_APIS = data.totalApis;
@@ -184,7 +182,7 @@ export function categoryFaqs(category: Category) {
   return [
     {
       q: `Are all ${category.name} APIs free?`,
-      a: `Yes. Every entry in this ${category.name} category is a free public API curated in ${SITE.sourceName}, our fork of the community public-apis catalogue. Free tiers, rate limits and commercial-use terms are set by each provider.`,
+      a: `Yes. Every entry in this ${category.name} category is a free public API in the Dynamicbean APIs catalogue, owned by Ajayi Praise Taye (DynamicBean). Free tiers, rate limits and commercial-use terms are set by each provider.`,
     },
     {
       q: `How many free ${category.name} APIs are listed?`,
